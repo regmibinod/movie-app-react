@@ -66,7 +66,7 @@ function Home({isFavourite, toggleFavourite}) {
 
   return (
     <div className="home-container">
-      <h1>Home Page</h1>
+      <h1>Welcome to Home Page</h1>
 
       {error && <p className="error-message">{error}</p>}
 
@@ -83,7 +83,7 @@ function Home({isFavourite, toggleFavourite}) {
       )}
 
       {loading ? (
-        <div className="loading">Loading...</div>
+        <div className="loading">Loading movies...</div>
       ) : (
         <div className="movies-grid">
           {filteredMovies.map((movie) => (

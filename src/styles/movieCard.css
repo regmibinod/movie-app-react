@@ -8,7 +8,9 @@
   border-radius: 14px;
   overflow: hidden;
   position: relative;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
   border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
 }
@@ -255,7 +257,9 @@
   background: #1a1a1a;
   border-radius: 12px;
   overflow: hidden;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
   cursor: pointer;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -310,3 +314,262 @@
 }
 
 /* end of the favourite container */
+
+/* start of movie details page css */
+.details-container {
+  padding: 30px 40px;
+  background: #0d0d0d;   /* same as home & favourites */
+  min-height: 100vh;     /* full page height */
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-radius: 12px;
+}
+
+
+.back-btn {
+  background: #e50914;
+  color: white;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  margin-bottom: 20px;
+  transition: 0.3s ease;
+}
+
+.back-btn:hover {
+  background: #b00610;
+}
+
+.movie-details-page h2 {
+  font-size: 32px;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+.movie-poster {
+  width: 100%;
+  max-width: 350px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.movie-details-page p {
+  font-size: 18px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.movie-details-page h3 {
+  margin-top: 25px;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+/* Layout: Poster left, text right */
+@media (min-width: 768px) {
+  .movie-details-page {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+  }
+
+  .movie-poster {
+    flex-shrink: 0;
+  }
+
+  .movie-info {
+    flex: 1;
+  }
+}
+
+/* end of movie details page css */
+
+
+/* start of details page  */
+/* Full Page Container */
+.details-container {
+  background: #0d0d0d;
+  min-height: 100vh;
+  padding-bottom: 40px;
+  color: #ffffff;
+  font-family: "Poppins", sans-serif;
+}
+
+/* Backdrop Banner */
+.backdrop-banner {
+  width: 100%;
+  height: 350px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  border-bottom: 2px solid #222;
+}
+
+.backdrop-overlay {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.4), #0d0d0d);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 30px;
+}
+
+.backdrop-overlay h1 {
+  font-size: 40px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.tagline {
+  font-size: 18px;
+  opacity: 0.8;
+  margin-top: 8px;
+}
+
+/* Back Button */
+.back-btn {
+  background: #e50914;
+  color: white;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  margin: 20px;
+  transition: 0.3s ease;
+}
+
+.back-btn:hover {
+  background: #b00610;
+}
+
+/* Main Content Layout */
+.details-content {
+  display: flex;
+  gap: 30px;
+  padding: 20px 40px;
+  align-items: flex-start;
+}
+
+/* Poster */
+.movie-poster {
+  width: 300px;
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+}
+
+/* Movie Info Section */
+.movie-info {
+  flex: 1;
+}
+
+.movie-info h2 {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.movie-info h3 {
+  margin-top: 25px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* Genres */
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.genre-chip {
+  background: #222;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  border: 1px solid #333;
+}
+
+/* Production Companies */
+.companies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.company-item {
+  text-align: center;
+  width: 120px;
+}
+
+.company-logo {
+  width: 100%;
+  border-radius: 8px;
+  background: #fff;
+  padding: 5px;
+}
+
+/* Languages */
+.languages span {
+  background: #333;
+  padding: 6px 12px;
+  border-radius: 8px;
+  margin-right: 10px;
+}
+
+/* Favourite Button */
+.fav-btn {
+  background: #e50914;
+  color: #fff;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: 0.3s ease;
+}
+
+.fav-btn:hover {
+  background: #b00610;
+}
+
+/* Trailer & Similar Movies Sections */
+.trailer-section,
+.similar-section {
+  padding: 20px 40px;
+  margin-top: 20px;
+}
+
+.trailer-section h3,
+.similar-section h3 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .details-content {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .movie-poster {
+    width: 80%;
+  }
+
+  .backdrop-banner {
+    height: 250px;
+  }
+
+  .backdrop-overlay h1 {
+    font-size: 28px;
+  }
+}
+
+/* end of  of details page  */

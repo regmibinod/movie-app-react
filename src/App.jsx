@@ -2,6 +2,7 @@ import Navbar from "./components/Navbar";
 import { useEffect, useState } from "react";
 import Home from "./pages/Home";
 import Favourites from "./pages/Favourites";
+import LoadMovieDetails from "./pages/MovieDetails";
 import { Routes, Route } from "react-router-dom";
 
 function App() {
@@ -46,9 +47,18 @@ function App() {
             />
           }
         />
+        <Route
+          path="/movie/:id"
+          element={
+           <LoadMovieDetails isFavourite={isFavourite} toggleFavourite={toggleFavourite} />
+          }
+        />
       </Routes>
     </>
   );
 }
 
 export default App;
+
+
+// stop change here

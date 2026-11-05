@@ -11,6 +11,7 @@ function Navbar() {
         </li>
         <li>
           <NavLink to="/favourites" className="nav-item">Favourites</NavLink>
+          
         </li>
       </ul>
     </nav>
