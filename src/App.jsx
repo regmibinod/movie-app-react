@@ -7,6 +7,7 @@ import Discover from './pages/Discover'
 import MovieDetails from './pages/MovieDetails'
 import Favourites from './pages/Favourites'
 import Watchlist from './pages/Watchlist'
+import About from './pages/About'
 import NotFound from './pages/NotFound'
 
 function App() {
@@ -14,10 +15,17 @@ function App() {
     <Routes>
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
+
         <Route path="/discover" element={<Discover />} />
+
         <Route path="/movie/:id" element={<MovieDetails />} />
+
         <Route path="/favourites" element={<Favourites />} />
+
         <Route path="/watchlist" element={<Watchlist />} />
+
+        <Route path="/about" element={<About />} />
+
         <Route path="/404" element={<NotFound />} />
       </Route>
 

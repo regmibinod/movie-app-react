@@ -3,6 +3,7 @@ import { Search, SlidersHorizontal, X, Film } from 'lucide-react'
 
 import MovieGrid from '../components/movie/MovieGrid'
 import useFetch from '../hooks/useFetch'
+import { useMovies } from '../context/MovieContext'
 
 import {
   discoverMovies,
@@ -11,6 +12,13 @@ import {
 } from '../services/movieService'
 
 function Discover() {
+  const {
+    isFavourite,
+    isInWatchlist,
+    toggleFavourite,
+    toggleWatchlist,
+  } = useMovies()
+
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [genre, setGenre] = useState('')
@@ -18,13 +26,11 @@ function Discover() {
   const [sortBy, setSortBy] = useState('popularity.desc')
   const [page, setPage] = useState(1)
 
-  // Fetch available genres
   const {
     data: genres,
     loading: genresLoading,
   } = useFetch(getMovieGenres, [])
 
-  // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim())
@@ -34,7 +40,6 @@ function Discover() {
     return () => clearTimeout(timer)
   }, [search])
 
-  // Fetch movies based on search or filters
   const fetchMovies = () => {
     if (debouncedSearch) {
       return searchMovies(debouncedSearch, page)
@@ -57,7 +62,6 @@ function Discover() {
     [debouncedSearch, genre, year, sortBy, page],
   )
 
-  // Reset filters
   const resetFilters = () => {
     setSearch('')
     setDebouncedSearch('')
@@ -67,7 +71,6 @@ function Discover() {
     setPage(1)
   }
 
-  // Change filters and return to first page
   const handleFilterChange = (setter, value) => {
     setter(value)
     setPage(1)
@@ -82,7 +85,6 @@ function Discover() {
   return (
     <div className="min-h-screen bg-[#09090b] px-6 py-12 text-white">
       <div className="mx-auto max-w-7xl">
-
         {/* Page heading */}
         <div className="mb-10">
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-purple-400">
@@ -132,7 +134,6 @@ function Discover() {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="text-purple-400" size={20} />
-
               <h2 className="font-semibold">Filters & Sorting</h2>
             </div>
 
@@ -149,7 +150,6 @@ function Discover() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-
             {/* Genre */}
             <div>
               <label
@@ -276,6 +276,10 @@ function Discover() {
           emptyTitle="No movies found"
           emptyMessage="Try changing your search or filters."
           skeletonCount={12}
+          isFavourite={isFavourite}
+          isInWatchlist={isInWatchlist}
+          onToggleFavourite={toggleFavourite}
+          onToggleWatchlist={toggleWatchlist}
         />
 
         {/* Pagination */}
@@ -310,7 +314,6 @@ function Discover() {
             </button>
           </div>
         )}
-
       </div>
     </div>
   )

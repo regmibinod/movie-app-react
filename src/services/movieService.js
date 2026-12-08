@@ -58,7 +58,6 @@ export const searchMovies = async (query, page = 1) => {
 // Get all movie genres
 export const getMovieGenres = async () => {
   const response = await tmdbApi.get('/genre/movie/list')
-
   return response.data.genres
 }
 
@@ -82,7 +81,7 @@ export const discoverMovies = async ({
   return response.data
 }
 
-// Get movie details
+// Get movie details, videos, cast, similar movies and recommendations
 export const getMovieDetails = async (movieId) => {
   const response = await tmdbApi.get(`/movie/${movieId}`, {
     params: {
@@ -91,4 +90,28 @@ export const getMovieDetails = async (movieId) => {
   })
 
   return response.data
+}
+
+// Get official movie trailer
+export const getMovieTrailer = async (movieId) => {
+  const response = await tmdbApi.get(`/movie/${movieId}/videos`)
+
+  const videos = response.data.results
+
+  const trailer =
+    videos.find(
+      (video) =>
+        video.site === 'YouTube' &&
+        video.type === 'Trailer' &&
+        video.official === true,
+    ) ||
+    videos.find(
+      (video) =>
+        video.site === 'YouTube' &&
+        video.type === 'Trailer',
+    )
+
+  return trailer
+    ? `https://www.youtube.com/watch?v=${trailer.key}`
+    : null
 }

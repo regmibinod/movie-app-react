@@ -12,7 +12,3 @@ const tmdbApi = axios.create({
 
 export default tmdbApi
 
-console.log(
-  'TMDB token loaded:',
-  Boolean(import.meta.env.VITE_TMDB_ACCESS_TOKEN),
-)

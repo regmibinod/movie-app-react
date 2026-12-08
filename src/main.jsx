@@ -4,24 +4,17 @@ import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 
 import App from './App'
+import { MovieProvider } from './context/MovieContext'
+
 import './index.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
-
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 3000,
-          style: {
-            background: '#18181b',
-            color: '#ffffff',
-            border: '1px solid #27272a',
-          },
-        }}
-      />
+      <MovieProvider>
+        <App />
+        <Toaster position="top-right" />
+      </MovieProvider>
     </BrowserRouter>
   </StrictMode>,
 )

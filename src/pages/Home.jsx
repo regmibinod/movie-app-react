@@ -12,6 +12,7 @@ import MovieSection from '../components/movie/MovieSection'
 import MovieGrid from '../components/movie/MovieGrid'
 
 import useFetch from '../hooks/useFetch'
+import { useMovies } from '../context/MovieContext'
 
 import {
   getTrendingMovies,
@@ -21,6 +22,20 @@ import {
 } from '../services/movieService'
 
 function Home() {
+  const {
+    isFavourite,
+    isInWatchlist,
+    toggleFavourite,
+    toggleWatchlist,
+  } = useMovies()
+
+  const movieActions = {
+    isFavourite,
+    isInWatchlist,
+    onToggleFavourite: toggleFavourite,
+    onToggleWatchlist: toggleWatchlist,
+  }
+
   const trending = useFetch(getTrendingMovies, [])
   const popular = useFetch(getPopularMovies, [])
   const topRated = useFetch(getTopRatedMovies, [])
@@ -28,7 +43,6 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-[#09090b] text-white">
-
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-zinc-800 bg-gradient-to-br from-purple-950 via-zinc-950 to-zinc-950 px-6 py-24 sm:py-32">
         <div className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-purple-600/20 blur-3xl" />
@@ -93,13 +107,13 @@ function Home() {
 
       {/* Movie Sections */}
       <div className="mx-auto max-w-7xl space-y-14 px-6 py-16">
-
         {/* Trending */}
         <section id="trending">
           <MovieSection
             title="Trending This Week"
             description="Movies everyone is talking about."
             movies={trending.data || []}
+            {...movieActions}
           />
 
           {trending.loading && (
@@ -117,6 +131,7 @@ function Home() {
             title="Popular Movies"
             description="The most popular movies right now."
             movies={popular.data?.results || []}
+            {...movieActions}
           />
 
           {popular.loading && (
@@ -134,6 +149,7 @@ function Home() {
             title="Top Rated Movies"
             description="Highly rated movies worth watching."
             movies={topRated.data?.results || []}
+            {...movieActions}
           />
 
           {topRated.loading && (
@@ -151,6 +167,7 @@ function Home() {
             title="Coming Soon"
             description="Discover movies arriving soon."
             movies={upcoming.data?.results || []}
+            {...movieActions}
           />
 
           {upcoming.loading && (
@@ -161,7 +178,6 @@ function Home() {
             <p className="text-red-400">{upcoming.error}</p>
           )}
         </section>
-
       </div>
     </div>
   )
