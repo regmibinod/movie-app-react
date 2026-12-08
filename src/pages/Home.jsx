@@ -1,165 +1,169 @@
+import { Link } from 'react-router-dom'
 import {
   Clapperboard,
   Film,
   Search,
-  Heart,
-  Star,
-  Play,
   TrendingUp,
+  Sparkles,
+  Star,
 } from 'lucide-react'
 
-import { Link } from 'react-router-dom'
+import MovieSection from '../components/movie/MovieSection'
+import MovieGrid from '../components/movie/MovieGrid'
+
+import useFetch from '../hooks/useFetch'
+
+import {
+  getTrendingMovies,
+  getPopularMovies,
+  getTopRatedMovies,
+  getUpcomingMovies,
+} from '../services/movieService'
 
 function Home() {
+  const trending = useFetch(getTrendingMovies, [])
+  const popular = useFetch(getPopularMovies, [])
+  const topRated = useFetch(getTopRatedMovies, [])
+  const upcoming = useFetch(getUpcomingMovies, [])
+
   return (
-    <main className="bg-[#09090b] text-white">
+    <div className="min-h-screen bg-[#09090b] text-white">
 
       {/* Hero Section */}
+      <section className="relative overflow-hidden border-b border-zinc-800 bg-gradient-to-br from-purple-950 via-zinc-950 to-zinc-950 px-6 py-24 sm:py-32">
+        <div className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-purple-600/20 blur-3xl" />
 
-      <section className="relative flex min-h-[75vh] items-center overflow-hidden px-6 py-20 md:px-16">
-
-        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent" />
-
-        <div className="absolute right-0 top-0 h-full w-2/3 bg-gradient-to-l from-red-950/30 to-transparent" />
-
-        <div className="relative z-10 max-w-3xl">
-
-          <div className="mb-6 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.3em] text-red-500">
-            <Clapperboard size={20} />
-            CineScope Original
+        <div className="relative mx-auto max-w-7xl">
+          <div className="mb-6 flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-purple-400">
+            <Sparkles size={18} />
+            Your Movie Universe
           </div>
 
-          <h1 className="text-5xl font-extrabold leading-tight sm:text-6xl md:text-8xl">
-            Discover.
-            <br />
-            <span className="text-red-500">Explore.</span>
-            <br />
-            Experience.
+          <h1 className="max-w-4xl text-5xl font-extrabold leading-tight sm:text-6xl lg:text-7xl">
+            Discover Movies.
+            <span className="block text-purple-500">
+              Experience Stories.
+            </span>
           </h1>
 
-          <p className="mt-7 max-w-xl text-base leading-8 text-zinc-400 md:text-lg">
-            Explore the world of cinema. Discover trending movies,
-            find hidden masterpieces and create your personal
-            movie collection.
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-zinc-400">
+            Explore trending movies, discover hidden gems, and find
+            your next favourite film with CineScope.
           </p>
 
-          <div className="mt-9 flex flex-wrap gap-4">
-
+          <div className="mt-10 flex flex-wrap gap-4">
             <Link
               to="/discover"
-              className="flex items-center gap-3 rounded-lg bg-red-600 px-7 py-4 font-semibold transition hover:bg-red-700"
+              className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-6 py-3 font-semibold transition hover:bg-purple-500"
             >
-              <Play size={20} fill="currentColor" />
+              <Search size={19} />
               Explore Movies
             </Link>
 
-            <Link
-              to="/favourites"
-              className="flex items-center gap-3 rounded-lg border border-zinc-700 px-7 py-4 font-semibold transition hover:bg-white/5"
+            <a
+              href="#trending"
+              className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-6 py-3 font-semibold transition hover:bg-zinc-800"
             >
-              <Heart size={20} />
-              My Favourites
-            </Link>
-
+              <TrendingUp size={19} />
+              Trending Now
+            </a>
           </div>
 
-          <div className="mt-14 flex flex-wrap gap-8 text-sm text-zinc-400">
-
-            <div className="flex items-center gap-2">
-              <Film size={19} className="text-red-500" />
-              Movie Discovery
+          <div className="mt-16 grid max-w-2xl grid-cols-2 gap-6 sm:grid-cols-3">
+            <div>
+              <Film className="mb-2 text-purple-400" size={25} />
+              <p className="font-semibold">Discover</p>
+              <p className="text-sm text-zinc-500">Thousands of movies</p>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Star size={19} className="text-yellow-500" />
-              Top Rated Films
+            <div>
+              <Star className="mb-2 text-yellow-400" size={25} />
+              <p className="font-semibold">Explore Ratings</p>
+              <p className="text-sm text-zinc-500">Find top-rated films</p>
             </div>
 
-            <div className="flex items-center gap-2">
-              <TrendingUp size={19} className="text-red-500" />
-              Trending Movies
+            <div>
+              <Clapperboard className="mb-2 text-purple-400" size={25} />
+              <p className="font-semibold">Your Collection</p>
+              <p className="text-sm text-zinc-500">Save your favourites</p>
             </div>
-
           </div>
-
         </div>
       </section>
 
-      {/* Discovery Section */}
+      {/* Movie Sections */}
+      <div className="mx-auto max-w-7xl space-y-14 px-6 py-16">
 
-      <section className="border-t border-zinc-800 px-6 py-20 md:px-16">
+        {/* Trending */}
+        <section id="trending">
+          <MovieSection
+            title="Trending This Week"
+            description="Movies everyone is talking about."
+            movies={trending.data || []}
+          />
 
-        <div className="mx-auto max-w-7xl">
+          {trending.loading && (
+            <MovieGrid loading skeletonCount={6} />
+          )}
 
-          <div className="mb-10">
-            <p className="text-sm font-semibold uppercase tracking-widest text-red-500">
-              Your cinematic journey
-            </p>
+          {trending.error && (
+            <p className="text-red-400">{trending.error}</p>
+          )}
+        </section>
 
-            <h2 className="mt-3 text-3xl font-bold md:text-4xl">
-              Everything Movies.
-              <span className="text-zinc-500"> One Place.</span>
-            </h2>
-          </div>
+        {/* Popular */}
+        <section>
+          <MovieSection
+            title="Popular Movies"
+            description="The most popular movies right now."
+            movies={popular.data?.results || []}
+          />
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {popular.loading && (
+            <MovieGrid loading skeletonCount={6} />
+          )}
 
-            {[
-              {
-                title: 'Discover Movies',
-                description: 'Explore thousands of movies across different genres.',
-                icon: Search,
-                link: '/discover',
-              },
-              {
-                title: 'Trending Movies',
-                description: 'Stay updated with popular movies.',
-                icon: TrendingUp,
-                link: '/discover',
-              },
-              {
-                title: 'My Favourites',
-                description: 'Keep your favourite movies in one place.',
-                icon: Heart,
-                link: '/favourites',
-              },
-              {
-                title: 'Watchlist',
-                description: 'Save movies you want to watch later.',
-                icon: Film,
-                link: '/watchlist',
-              },
-            ].map((feature) => {
-              const Icon = feature.icon
+          {popular.error && (
+            <p className="text-red-400">{popular.error}</p>
+          )}
+        </section>
 
-              return (
-                <Link
-                  to={feature.link}
-                  key={feature.title}
-                  className="group rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 transition duration-300 hover:-translate-y-1 hover:border-red-500/50"
-                >
-                  <Icon
-                    size={30}
-                    className="text-red-500 transition group-hover:scale-110"
-                  />
+        {/* Top Rated */}
+        <section>
+          <MovieSection
+            title="Top Rated Movies"
+            description="Highly rated movies worth watching."
+            movies={topRated.data?.results || []}
+          />
 
-                  <h3 className="mt-6 font-bold">
-                    {feature.title}
-                  </h3>
+          {topRated.loading && (
+            <MovieGrid loading skeletonCount={6} />
+          )}
 
-                  <p className="mt-3 text-sm leading-6 text-zinc-400">
-                    {feature.description}
-                  </p>
-                </Link>
-              )
-            })}
+          {topRated.error && (
+            <p className="text-red-400">{topRated.error}</p>
+          )}
+        </section>
 
-          </div>
+        {/* Upcoming */}
+        <section>
+          <MovieSection
+            title="Coming Soon"
+            description="Discover movies arriving soon."
+            movies={upcoming.data?.results || []}
+          />
 
-        </div>
-      </section>
+          {upcoming.loading && (
+            <MovieGrid loading skeletonCount={6} />
+          )}
 
-    </main>
+          {upcoming.error && (
+            <p className="text-red-400">{upcoming.error}</p>
+          )}
+        </section>
+
+      </div>
+    </div>
   )
 }
 

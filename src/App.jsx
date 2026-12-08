@@ -13,19 +13,12 @@ function App() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-
         <Route path="/" element={<Home />} />
-
         <Route path="/discover" element={<Discover />} />
-
         <Route path="/movie/:id" element={<MovieDetails />} />
-
         <Route path="/favourites" element={<Favourites />} />
-
         <Route path="/watchlist" element={<Watchlist />} />
-
         <Route path="/404" element={<NotFound />} />
-
       </Route>
 
       <Route path="*" element={<Navigate to="/404" replace />} />
