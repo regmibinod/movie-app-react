@@ -1,64 +1,36 @@
-import Navbar from "./components/Navbar";
-import { useEffect, useState } from "react";
-import Home from "./pages/Home";
-import Favourites from "./pages/Favourites";
-import LoadMovieDetails from "./pages/MovieDetails";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from 'react-router-dom'
+
+import MainLayout from './components/layout/MainLayout'
+
+import Home from './pages/Home'
+import Discover from './pages/Discover'
+import MovieDetails from './pages/MovieDetails'
+import Favourites from './pages/Favourites'
+import Watchlist from './pages/Watchlist'
+import NotFound from './pages/NotFound'
 
 function App() {
-  const [favourite, setFavourite] = useState(() => {
-    const saved = JSON.parse(localStorage.getItem("favourite"));
-    return saved ? saved : [];
-  });
-
-  const isFavourite = (movieId) => {
-    return favourite.some((m) => m.id === movieId);
-  };
-  const toggleFavourite = (movie) => {
-    setFavourite((prev) => {
-      if (prev.some((m) => m.id === movie.id)) {
-        return prev.filter((m) => m.id !== movie.id);
-      } else {
-        return [...prev, movie];
-      }
-    });
-  };
-
-  useEffect(() => {
-    localStorage.setItem("favourite", JSON.stringify(favourite));
-  }, [favourite]);
   return (
-    <>
-      <Navbar />
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <Home isFavourite={isFavourite} toggleFavourite={toggleFavourite} />
-          }
-        />
-        <Route
-          path="/favourites"
-          element={
-            <Favourites
-              isFavourite={isFavourite}
-              toggleFavourite={toggleFavourite}
-              favourite={favourite}
-            />
-          }
-        />
-        <Route
-          path="/movie/:id"
-          element={
-           <LoadMovieDetails isFavourite={isFavourite} toggleFavourite={toggleFavourite} />
-          }
-        />
-      </Routes>
-    </>
-  );
+    <Routes>
+      <Route element={<MainLayout />}>
+
+        <Route path="/" element={<Home />} />
+
+        <Route path="/discover" element={<Discover />} />
+
+        <Route path="/movie/:id" element={<MovieDetails />} />
+
+        <Route path="/favourites" element={<Favourites />} />
+
+        <Route path="/watchlist" element={<Watchlist />} />
+
+        <Route path="/404" element={<NotFound />} />
+
+      </Route>
+
+      <Route path="*" element={<Navigate to="/404" replace />} />
+    </Routes>
+  )
 }
 
-export default App;
-
-
-// stop change here
+export default App

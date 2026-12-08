@@ -1,185 +1,182 @@
+import { Link, useParams } from 'react-router-dom'
 
+import {
+  Star,
+  Clock,
+  CalendarDays,
+  Play,
+  Heart,
+  Bookmark,
+  ArrowLeft,
+  Film,
+  Globe,
+} from 'lucide-react'
 
-// export default MovieDetails;
-import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { getMovieDetails } from "../api/movieApi";
-
-function MovieDetails({ toggleFavourite, isFavourite }) {
-  const { id } = useParams();
-  const navigate = useNavigate();
-
-  const [movie, setMovie] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function load() {
-      const data = await getMovieDetails(id);
-      setMovie(data);
-      setLoading(false);
-    }
-    load();
-  }, [id]);
-
-  if (loading) return <h2>Loading...</h2>;
-
-  const favStatus = isFavourite(movie.id);
+function MovieDetails() {
+  const { id } = useParams()
 
   return (
-    <div className="details-container">
-      {/* Backdrop Banner */}
-      {movie.backdrop_path && (
-        <div
-          className="backdrop-banner"
-          style={{
-            backgroundImage: `url(https://image.tmdb.org/t/p/w1280${movie.backdrop_path})`,
-          }}
+    <main className="min-h-screen bg-[#09090b] text-white">
+
+      <div className="mx-auto max-w-7xl px-5 pt-8 md:px-8">
+        <Link
+          to="/discover"
+          className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white"
         >
-          <div className="backdrop-overlay">
-            <h1>{movie.title}</h1>
-            <p className="tagline">{movie.tagline}</p>
-          </div>
-        </div>
-      )}
+          <ArrowLeft size={18} />
+          Back to Discover
+        </Link>
+      </div>
 
-      {/* Back Button */}
-      <button onClick={() => navigate(-1)} className="back-btn">
-        ⬅ Back
-      </button>
+      <section className="relative mt-8 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-red-950/30 via-black to-black" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-transparent to-transparent" />
 
-      <div className="details-content">
-        {/* Poster */}
-        <img
-          src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-          alt={movie.title}
-          className="movie-poster"
-        />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 md:grid-cols-[300px_1fr] md:px-8 lg:py-24">
 
-        <div className="movie-info">
-          {/* Title */}
-          <h2>{movie.title}</h2>
+          <div className="mx-auto w-full max-w-[300px]">
+            <div className="flex aspect-[2/3] flex-col items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900">
+              <Film size={55} className="text-red-500" />
 
-          {/* Tagline */}
-          {movie.tagline && <p className="tagline">"{movie.tagline}"</p>}
+              <p className="mt-5 text-sm font-semibold text-zinc-500">
+                Movie Poster
+              </p>
 
-          {/* Overview */}
-          <h3>Overview</h3>
-          <p>{movie.overview}</p>
-
-          {/* Genres */}
-          <h3>Genres</h3>
-          <div className="genres">
-            {movie.genres.map((g) => (
-              <span key={g.id} className="genre-chip">
-                {g.name}
-              </span>
-            ))}
+              <p className="mt-2 text-xs text-zinc-600">
+                TMDB image coming soon
+              </p>
+            </div>
           </div>
 
-          {/* Rating */}
-          <p>
-            <strong>Rating:</strong> ⭐ {movie.vote_average}
-          </p>
+          <div>
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-red-500/20 bg-red-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-red-500">
+              <Film size={15} />
+              Movie Details
+            </div>
 
-          {/* Release Date */}
-          <p>
-            <strong>Release Date:</strong> {movie.release_date}
-          </p>
+            <h1 className="text-4xl font-extrabold leading-tight md:text-6xl">
+              Discover Your Next Favourite Movie
+            </h1>
 
-          {/* Runtime */}
-          <p>
-            <strong>Runtime:</strong> {Math.floor(movie.runtime / 60)}h{" "}
-            {movie.runtime % 60}m
-          </p>
-
-          {/* Budget & Revenue */}
-          <h3>Financial</h3>
-          <p>
-            <strong>Budget:</strong> ${movie.budget.toLocaleString()}
-          </p>
-          <p>
-            <strong>Revenue:</strong> ${movie.revenue.toLocaleString()}
-          </p>
-
-          {/* Production Companies */}
-          <h3>Production Companies</h3>
-          <div className="companies">
-            {movie.production_companies.map((pc) => (
-              <div key={pc.id} className="company-item">
-                {pc.logo_path && (
-                  <img
-                    src={`https://image.tmdb.org/t/p/w200${pc.logo_path}`}
-                    alt={pc.name}
-                    className="company-logo"
-                  />
-                )}
-                <p>{pc.name}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Languages */}
-          <h3>Languages</h3>
-          <div className="languages">
-            {movie.spoken_languages.map((lang) => (
-              <span key={lang.iso_639_1}>{lang.english_name}</span>
-            ))}
-          </div>
-
-          {/* Collection */}
-          {movie.belongs_to_collection && (
-            <>
-              <h3>Collection</h3>
-              <p>{movie.belongs_to_collection.name}</p>
-            </>
-          )}
-
-          {/* Homepage */}
-          {movie.homepage && (
-            <p>
-              <a href={movie.homepage} target="_blank" rel="noreferrer">
-                Visit Official Website
-              </a>
+            <p className="mt-5 text-lg italic text-zinc-500">
+              Every movie has a story worth discovering.
             </p>
-          )}
 
-          {/* Favourite Button */}
-          <button
-            className="fav-btn"
-            onClick={() => {
-              {
-                const normalizedMovie = {
-                  id: movie.id,
-                  title: movie.title,
-                  image: movie.poster_path
-                    ? `https://image.tmdb.org/t/p/w200${movie.poster_path}`
-                    : "/no-image.jpg",
-                  year: new Date(movie.release_date).getFullYear(),
-                  rating: movie.vote_average.toFixed(1),
-                };
+            <div className="mt-8 flex flex-wrap gap-5 text-sm text-zinc-400">
+              <div className="flex items-center gap-2">
+                <Star size={19} className="fill-yellow-500 text-yellow-500" />
+                TMDB Rating
+              </div>
 
-                toggleFavourite(normalizedMovie);
-              }
-            }}
-          >
-            {favStatus ? "💔 Remove from Favourites" : "❤️ Add to Favourites"}
-          </button>
+              <div className="flex items-center gap-2">
+                <CalendarDays size={19} />
+                Release Date
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Clock size={19} />
+                Runtime
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              {['Action', 'Adventure', 'Drama'].map((genre) => (
+                <span
+                  key={genre}
+                  className="rounded-full border border-zinc-800 bg-zinc-900 px-4 py-2 text-sm text-zinc-300"
+                >
+                  {genre}
+                </span>
+              ))}
+            </div>
+
+            <div className="mt-10 flex flex-wrap gap-4">
+              <button
+                disabled
+                className="flex cursor-not-allowed items-center gap-3 rounded-lg bg-red-600 px-6 py-4 font-semibold opacity-70"
+              >
+                <Play size={20} fill="currentColor" />
+                Watch Trailer
+              </button>
+
+              <button
+                disabled
+                className="flex cursor-not-allowed items-center gap-3 rounded-lg border border-zinc-700 px-6 py-4 font-semibold text-zinc-400"
+              >
+                <Heart size={19} />
+                Add Favourite
+              </button>
+
+              <button
+                disabled
+                className="flex cursor-not-allowed items-center gap-3 rounded-lg border border-zinc-700 px-6 py-4 font-semibold text-zinc-400"
+              >
+                <Bookmark size={19} />
+                Watchlist
+              </button>
+            </div>
+
+            <p className="mt-5 text-xs text-zinc-600">
+              Movie ID: {id} · Dynamic movie information will be connected later.
+            </p>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* Trailer Placeholder */}
-      <div className="trailer-section">
-        <h3>Trailer</h3>
-        <p>Trailer loading feature coming soon...</p>
-      </div>
+      <section className="mx-auto max-w-7xl px-5 py-12 md:px-8">
+        <div className="max-w-3xl">
+          <h2 className="text-2xl font-bold">
+            Movie Overview
+          </h2>
 
-      {/* Similar Movies Placeholder */}
-      <div className="similar-section">
-        <h3>Similar Movies</h3>
-        <p>Similar movies feature coming soon...</p>
-      </div>
-    </div>
-  );
+          <p className="mt-5 leading-8 text-zinc-400">
+            Discover detailed movie information, explore the story,
+            learn about the cast and crew, and find similar movies.
+            Your complete cinematic experience will be available here.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
+          {[
+            {
+              title: 'Production',
+              description: 'Production company information.',
+              icon: Film,
+            },
+            {
+              title: 'Original Language',
+              description: 'Movie language information.',
+              icon: Globe,
+            },
+            {
+              title: 'Release Information',
+              description: 'Original release information.',
+              icon: CalendarDays,
+            },
+          ].map((item) => {
+            const Icon = item.icon
+
+            return (
+              <div
+                key={item.title}
+                className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-6"
+              >
+                <Icon size={25} className="text-red-500" />
+
+                <h3 className="mt-5 font-semibold">
+                  {item.title}
+                </h3>
+
+                <p className="mt-2 text-sm text-zinc-500">
+                  {item.description}
+                </p>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+    </main>
+  )
 }
 
-export default MovieDetails;
+export default MovieDetails
