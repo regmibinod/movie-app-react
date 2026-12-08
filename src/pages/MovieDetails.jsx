@@ -1,4 +1,5 @@
-import { useState } from 'react'
+
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import {
@@ -30,6 +31,18 @@ function MovieDetails() {
   const { id } = useParams()
 
   const [showTrailer, setShowTrailer] = useState(false)
+
+  // Scroll to the top whenever a movie details page opens
+  // or the selected movie changes.
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'instant',
+    })
+
+    setShowTrailer(false)
+  }, [id])
 
   const {
     favourites,
