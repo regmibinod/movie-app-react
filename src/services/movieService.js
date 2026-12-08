@@ -42,12 +42,39 @@ export const getNowPlayingMovies = async (page = 1) => {
   return response.data
 }
 
-// Search movies
+// Search movies by title
 export const searchMovies = async (query, page = 1) => {
   const response = await tmdbApi.get('/search/movie', {
     params: {
       query,
       page,
+      include_adult: false,
+    },
+  })
+
+  return response.data
+}
+
+// Get all movie genres
+export const getMovieGenres = async () => {
+  const response = await tmdbApi.get('/genre/movie/list')
+
+  return response.data.genres
+}
+
+// Discover movies with filters
+export const discoverMovies = async ({
+  page = 1,
+  genre = '',
+  year = '',
+  sortBy = 'popularity.desc',
+} = {}) => {
+  const response = await tmdbApi.get('/discover/movie', {
+    params: {
+      page,
+      with_genres: genre || undefined,
+      primary_release_year: year || undefined,
+      sort_by: sortBy,
       include_adult: false,
     },
   })

@@ -1,247 +1,318 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Search, SlidersHorizontal, X, Film } from 'lucide-react'
+
+import MovieGrid from '../components/movie/MovieGrid'
+import useFetch from '../hooks/useFetch'
 
 import {
-  Search,
-  SlidersHorizontal,
-  Film,
-  X,
-  ArrowUpDown,
-} from 'lucide-react'
-
-const genres = [
-  'All Genres',
-  'Action',
-  'Adventure',
-  'Animation',
-  'Comedy',
-  'Crime',
-  'Documentary',
-  'Drama',
-  'Fantasy',
-  'Horror',
-  'Romance',
-  'Science Fiction',
-  'Thriller',
-]
+  discoverMovies,
+  getMovieGenres,
+  searchMovies,
+} from '../services/movieService'
 
 function Discover() {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedGenre, setSelectedGenre] = useState('All Genres')
-  const [selectedYear, setSelectedYear] = useState('All Years')
-  const [sortBy, setSortBy] = useState('Popularity')
+  const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [genre, setGenre] = useState('')
+  const [year, setYear] = useState('')
+  const [sortBy, setSortBy] = useState('popularity.desc')
+  const [page, setPage] = useState(1)
 
-  const currentYear = new Date().getFullYear()
+  // Fetch available genres
+  const {
+    data: genres,
+    loading: genresLoading,
+  } = useFetch(getMovieGenres, [])
 
-  const resetFilters = () => {
-    setSearchQuery('')
-    setSelectedGenre('All Genres')
-    setSelectedYear('All Years')
-    setSortBy('Popularity')
+  // Debounce search input
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim())
+      setPage(1)
+    }, 500)
+
+    return () => clearTimeout(timer)
+  }, [search])
+
+  // Fetch movies based on search or filters
+  const fetchMovies = () => {
+    if (debouncedSearch) {
+      return searchMovies(debouncedSearch, page)
+    }
+
+    return discoverMovies({
+      page,
+      genre,
+      year,
+      sortBy,
+    })
   }
 
-  return (
-    <main className="min-h-screen bg-[#09090b] px-5 py-12 text-white md:px-10">
+  const {
+    data: movieData,
+    loading,
+    error,
+  } = useFetch(
+    fetchMovies,
+    [debouncedSearch, genre, year, sortBy, page],
+  )
 
+  // Reset filters
+  const resetFilters = () => {
+    setSearch('')
+    setDebouncedSearch('')
+    setGenre('')
+    setYear('')
+    setSortBy('popularity.desc')
+    setPage(1)
+  }
+
+  // Change filters and return to first page
+  const handleFilterChange = (setter, value) => {
+    setter(value)
+    setPage(1)
+  }
+
+  const movies = movieData?.results || []
+  const totalPages = Math.min(movieData?.total_pages || 1, 500)
+
+  const hasActiveFilters =
+    search || genre || year || sortBy !== 'popularity.desc'
+
+  return (
+    <div className="min-h-screen bg-[#09090b] px-6 py-12 text-white">
       <div className="mx-auto max-w-7xl">
 
-        {/* Page Heading */}
-
-        <div className="mb-12">
-
-          <div className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.25em] text-red-500">
-            <Film size={19} />
+        {/* Page heading */}
+        <div className="mb-10">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-purple-400">
+            <Film size={18} />
             Movie Collection
           </div>
 
-          <h1 className="text-4xl font-extrabold md:text-6xl">
-            Discover <span className="text-red-500">Movies.</span>
+          <h1 className="text-4xl font-extrabold sm:text-5xl">
+            Discover Movies
           </h1>
 
-          <p className="mt-4 max-w-2xl text-base leading-7 text-zinc-400">
-            Explore thousands of movies, discover hidden gems
-            and find your next cinematic experience.
+          <p className="mt-3 max-w-2xl text-zinc-400">
+            Search thousands of movies and discover your next
+            favourite film.
           </p>
-
         </div>
 
         {/* Search */}
+        <div className="relative mb-6">
+          <Search
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"
+            size={21}
+          />
 
-        <div className="mb-8">
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search movies by title..."
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 py-4 pl-12 pr-12 text-white outline-none transition placeholder:text-zinc-500 focus:border-purple-500"
+          />
 
-          <div className="relative">
-
-            <Search
-              size={21}
-              className="absolute left-5 top-1/2 -translate-y-1/2 text-zinc-500"
-            />
-
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search movies by title..."
-              className="h-16 w-full rounded-xl border border-zinc-800 bg-zinc-900 pl-14 pr-5 text-white outline-none transition placeholder:text-zinc-600 focus:border-red-500"
-            />
-
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
-                aria-label="Clear search"
-              >
-                <X size={20} />
-              </button>
-            )}
-
-          </div>
-
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Clear search"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+            >
+              <X size={20} />
+            </button>
+          )}
         </div>
 
         {/* Filters */}
-
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 md:p-7">
-
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-
+        <div className="mb-8 rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal size={19} className="text-red-500" />
+              <SlidersHorizontal className="text-purple-400" size={20} />
 
-              <h2 className="font-semibold">
-                Filters
-              </h2>
+              <h2 className="font-semibold">Filters & Sorting</h2>
             </div>
 
-            <button
-              onClick={resetFilters}
-              className="text-sm text-zinc-400 transition hover:text-red-500"
-            >
-              Reset filters
-            </button>
-
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="flex items-center gap-1 text-sm text-purple-400 transition hover:text-purple-300"
+              >
+                <X size={16} />
+                Clear filters
+              </button>
+            )}
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
             {/* Genre */}
-
             <div>
-              <label className="mb-3 block text-sm text-zinc-400">
+              <label
+                htmlFor="genre"
+                className="mb-2 block text-sm text-zinc-400"
+              >
                 Genre
               </label>
 
               <select
-                value={selectedGenre}
-                onChange={(event) => setSelectedGenre(event.target.value)}
-                className="h-12 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-4 text-sm text-white outline-none focus:border-red-500"
+                id="genre"
+                value={genre}
+                disabled={genresLoading || Boolean(debouncedSearch)}
+                onChange={(event) =>
+                  handleFilterChange(setGenre, event.target.value)
+                }
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3 text-white outline-none focus:border-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {genres.map((genre) => (
-                  <option key={genre} value={genre}>
-                    {genre}
+                <option value="">All Genres</option>
+
+                {genres?.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
                   </option>
                 ))}
               </select>
             </div>
 
-            {/* Release Year */}
-
+            {/* Release year */}
             <div>
-              <label className="mb-3 block text-sm text-zinc-400">
+              <label
+                htmlFor="year"
+                className="mb-2 block text-sm text-zinc-400"
+              >
                 Release Year
               </label>
 
               <select
-                value={selectedYear}
-                onChange={(event) => setSelectedYear(event.target.value)}
-                className="h-12 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-4 text-sm text-white outline-none focus:border-red-500"
+                id="year"
+                value={year}
+                disabled={Boolean(debouncedSearch)}
+                onChange={(event) =>
+                  handleFilterChange(setYear, event.target.value)
+                }
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3 text-white outline-none focus:border-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <option>All Years</option>
+                <option value="">All Years</option>
 
                 {Array.from(
-                  { length: 30 },
-                  (_, index) => currentYear - index,
-                ).map((year) => (
-                  <option key={year} value={year}>
-                    {year}
+                  { length: 2026 - 1900 + 1 },
+                  (_, index) => 2026 - index,
+                ).map((item) => (
+                  <option key={item} value={item}>
+                    {item}
                   </option>
                 ))}
               </select>
             </div>
 
             {/* Sorting */}
-
             <div>
-              <label className="mb-3 block text-sm text-zinc-400">
+              <label
+                htmlFor="sort"
+                className="mb-2 block text-sm text-zinc-400"
+              >
                 Sort By
               </label>
 
-              <div className="relative">
-
-                <ArrowUpDown
-                  size={17}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"
-                />
-
-                <select
-                  value={sortBy}
-                  onChange={(event) => setSortBy(event.target.value)}
-                  className="h-12 w-full appearance-none rounded-lg border border-zinc-800 bg-[#09090b] pl-11 pr-4 text-sm text-white outline-none focus:border-red-500"
-                >
-                  <option value="Popularity">Popularity</option>
-                  <option value="Rating">Rating</option>
-                  <option value="Release Date">Release Date</option>
-                  <option value="Title">Title</option>
-                </select>
-
-              </div>
+              <select
+                id="sort"
+                value={sortBy}
+                disabled={Boolean(debouncedSearch)}
+                onChange={(event) =>
+                  handleFilterChange(setSortBy, event.target.value)
+                }
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3 text-white outline-none focus:border-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="popularity.desc">Most Popular</option>
+                <option value="vote_average.desc">Highest Rated</option>
+                <option value="primary_release_date.desc">
+                  Newest First
+                </option>
+                <option value="primary_release_date.asc">
+                  Oldest First
+                </option>
+                <option value="revenue.desc">Highest Revenue</option>
+              </select>
             </div>
-
           </div>
 
-        </div>
-
-        {/* Results */}
-
-        <div className="mt-12">
-
-          <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-
-            <div>
-              <h2 className="text-2xl font-bold">
-                Explore Collection
-              </h2>
-
-              <p className="mt-2 text-sm text-zinc-500">
-                Your movie discovery starts here.
-              </p>
-            </div>
-
-          </div>
-
-          {/* Empty State - Temporary */}
-
-          <div className="flex min-h-[350px] flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 px-5 text-center">
-
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-500/10">
-              <Film size={30} className="text-red-500" />
-            </div>
-
-            <h3 className="mt-6 text-xl font-bold">
-              Ready to discover movies?
-            </h3>
-
-            <p className="mt-3 max-w-md text-sm leading-6 text-zinc-500">
-              We're preparing your movie collection.
-              TMDB integration will bring thousands of movies
-              to this page.
+          {debouncedSearch && (
+            <p className="mt-4 text-sm text-zinc-500">
+              Genre, year and sorting filters are disabled during title search.
             </p>
+          )}
+        </div>
 
+        {/* Results information */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold">
+              {debouncedSearch
+                ? `Search Results: "${debouncedSearch}"`
+                : 'Explore Movies'}
+            </h2>
+
+            {!loading && movieData && (
+              <p className="mt-1 text-sm text-zinc-500">
+                {movieData.total_results.toLocaleString()} movies found
+              </p>
+            )}
           </div>
 
+          <p className="text-sm text-zinc-500">
+            Page {page} of {totalPages}
+          </p>
         </div>
+
+        {/* Movie results */}
+        <MovieGrid
+          movies={movies}
+          loading={loading}
+          error={error}
+          emptyTitle="No movies found"
+          emptyMessage="Try changing your search or filters."
+          skeletonCount={12}
+        />
+
+        {/* Pagination */}
+        {!loading && !error && movieData && totalPages > 1 && (
+          <div className="mt-12 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              disabled={page === 1}
+              onClick={() => {
+                setPage((current) => current - 1)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+              className="rounded-lg border border-zinc-700 px-5 py-2.5 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Previous
+            </button>
+
+            <span className="text-sm text-zinc-400">
+              {page} / {totalPages}
+            </span>
+
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => {
+                setPage((current) => current + 1)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+              className="rounded-lg bg-purple-600 px-5 py-2.5 font-semibold transition hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        )}
 
       </div>
-
-    </main>
+    </div>
   )
 }
 
