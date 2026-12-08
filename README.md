@@ -3,7 +3,8 @@ A modern movie browsing application built with React, Vite, TMDB API, React Rout
 Users can explore popular movies, search titles, and save favourites that persist even after refresh.
 
 🚀 Live Demo
-🔗 https://regmibinod.github.io/movie-app-react/
+🔗https://cinescope-movie-discovery-ten.vercel.app/
+
 
 🛠️ Tech Stack
 React (Components, Hooks)
